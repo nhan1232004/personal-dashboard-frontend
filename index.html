@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1B2A4A">
+  <title>Personal Life Dashboard</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark"><i data-lucide="layout-dashboard"></i></div>
+        <div>
+          <h1 id="appTitle">Personal Life Dashboard</h1>
+          <p id="appSubtitle">Quản lý lịch trình, thu chi, mục tiêu và việc cần làm</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="date-badge" id="dateBadge"></span>
+        <button class="icon-btn" id="themeToggle" title="Bật/tắt dark mode"><i data-lucide="moon"></i></button>
+        <button class="icon-btn" id="exportBtn" title="Xuất dữ liệu"><i data-lucide="download"></i></button>
+        <label class="icon-btn file-btn" title="Nhập dữ liệu">
+          <i data-lucide="upload"></i>
+          <input id="importInput" type="file" accept="application/json">
+        </label>
+        <button class="icon-btn danger" id="resetBtn" title="Khôi phục dữ liệu mẫu"><i data-lucide="rotate-ccw"></i></button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Điều hướng dashboard">
+      <button class="tab active" data-tab="overview"><i data-lucide="scan-line"></i><span>Tổng quan</span></button>
+      <button class="tab" data-tab="finance"><i data-lucide="wallet-cards"></i><span>Tài chính</span></button>
+      <button class="tab" data-tab="daily"><i data-lucide="receipt-text"></i><span>Nhật ký ngày</span></button>
+      <button class="tab" data-tab="goals"><i data-lucide="target"></i><span>Mục tiêu</span></button>
+      <button class="tab" data-tab="planner"><i data-lucide="calendar-days"></i><span>Lịch & việc</span></button>
+      <button class="tab" data-tab="settings"><i data-lucide="sliders-horizontal"></i><span>Dữ liệu</span></button>
+    </nav>
+
+    <main>
+      <section class="view active" id="overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="layout-2 wide-left">
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="calendar-week"></i><h2>Lịch tuần</h2></div>
+              <span class="pill blue" id="weekLabel"></span>
+            </div>
+            <div class="schedule-grid" id="scheduleGrid"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="chart-bar-big"></i><h2>Ngân sách</h2></div>
+              <span class="pill green" id="budgetHealth"></span>
+            </div>
+            <div class="budget-list" id="budgetList"></div>
+          </section>
+        </div>
+
+        <div class="layout-2">
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="line-chart"></i><h2>Chi tiêu 7 ngày</h2></div>
+              <span class="pill red" id="weeklySpend"></span>
+            </div>
+            <div class="chart-box small"><canvas id="dailyChart"></canvas></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="pie-chart"></i><h2>Phân bổ chi tiêu</h2></div>
+            </div>
+            <div class="chart-box"><canvas id="donutChart"></canvas></div>
+          </section>
+        </div>
+
+        <div class="layout-2 wide-left">
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="list-checks"></i><h2>Mục tiêu & dự án</h2></div>
+              <span class="pill purple" id="goalSummary"></span>
+            </div>
+            <div class="project-table" id="projectTable"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="check-square"></i><h2>To-do hôm nay</h2></div>
+              <span class="pill green" id="todoSummary"></span>
+            </div>
+            <div class="todo-list" id="todoList"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="finance">
+        <div class="layout-2 wide-left">
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="activity"></i><h2>Dòng tiền 12 tháng</h2></div>
+              <span class="pill blue">2026</span>
+            </div>
+            <div class="chart-box tall"><canvas id="monthlyChart"></canvas></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="sparkles"></i><h2>Gợi ý hành động</h2></div>
+            </div>
+            <div class="insight-list" id="insightList"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><i data-lucide="table-properties"></i><h2>Chỉnh ngân sách</h2></div>
+            <button class="text-btn" id="addBudgetBtn"><i data-lucide="plus"></i>Thêm mục</button>
+          </div>
+          <div class="editable-table" id="budgetEditor"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><i data-lucide="calendar-range"></i><h2>Chỉnh dòng tiền tháng</h2></div>
+          </div>
+          <div class="editable-table month-edit" id="monthlyEditor"></div>
+        </section>
+      </section>
+
+      <section class="view" id="daily">
+        <div class="layout-2 wide-left">
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="plus-circle"></i><h2>Nhập thu nhập / chi tiêu trong ngày</h2></div>
+              <span class="pill blue" id="dailyEntryDateLabel"></span>
+            </div>
+            <form class="entry-form" id="entryForm">
+              <input type="hidden" id="entryId">
+              <label>Ngày <input id="entryDate" type="date" required></label>
+              <label>Loại
+                <select id="entryType">
+                  <option value="expense">Chi tiêu</option>
+                  <option value="income">Thu nhập</option>
+                </select>
+              </label>
+              <label>Danh mục <input id="entryCategory" list="categoryList" required></label>
+              <datalist id="categoryList"></datalist>
+              <label>Mô tả <input id="entryNote" placeholder="Ví dụ: ăn trưa, lương, freelance"></label>
+              <label>Số tiền <input id="entryAmount" type="number" min="0" step="1000" required></label>
+              <label>Thanh toán
+                <select id="entryMethod">
+                  <option>Tiền mặt</option>
+                  <option>Thẻ</option>
+                  <option>Chuyển khoản</option>
+                  <option>Ví điện tử</option>
+                </select>
+              </label>
+              <div class="form-actions">
+                <button class="text-btn strong" type="submit"><i data-lucide="save"></i>Lưu khoản</button>
+                <button class="text-btn" type="button" id="clearEntryBtn"><i data-lucide="x"></i>Xóa form</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="gauge"></i><h2>Tổng kết ngày</h2></div>
+            </div>
+            <div class="daily-summary" id="dailySummary"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><i data-lucide="list-filter"></i><h2>Danh sách khoản thu / chi</h2></div>
+            <div class="entry-filters">
+              <input id="transactionSearch" placeholder="Tìm danh mục, mô tả">
+              <select id="transactionTypeFilter">
+                <option value="all">Tất cả</option>
+                <option value="income">Thu nhập</option>
+                <option value="expense">Chi tiêu</option>
+              </select>
+            </div>
+          </div>
+          <div class="transaction-table" id="transactionTable"></div>
+        </section>
+      </section>
+
+      <section class="view" id="goals">
+        <div class="layout-2">
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="chart-no-axes-combined"></i><h2>Tiến độ mục tiêu</h2></div>
+            </div>
+            <div class="chart-box"><canvas id="goalChart"></canvas></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="radar"></i><h2>Rủi ro gần nhất</h2></div>
+            </div>
+            <div class="risk-list" id="riskList"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><i data-lucide="clipboard-list"></i><h2>Chỉnh mục tiêu</h2></div>
+            <button class="text-btn" id="addGoalBtn"><i data-lucide="plus"></i>Thêm mục tiêu</button>
+          </div>
+          <div class="editable-table goal-edit" id="goalEditor"></div>
+        </section>
+      </section>
+
+      <section class="view" id="planner">
+        <div class="layout-2 wide-left">
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="calendar-clock"></i><h2>Chỉnh lịch tuần</h2></div>
+            </div>
+            <div class="schedule-edit" id="scheduleEditor"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <div><i data-lucide="check-check"></i><h2>Việc hôm nay</h2></div>
+              <button class="text-btn" id="addTodoBtn"><i data-lucide="plus"></i>Thêm việc</button>
+            </div>
+            <div class="todo-editor" id="todoEditor"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="settings">
+        <section class="panel">
+          <div class="panel-head">
+            <div><i data-lucide="database"></i><h2>Dữ liệu dashboard</h2></div>
+            <span class="pill blue">Local-first</span>
+          </div>
+          <div class="data-actions">
+            <p>Dữ liệu đang lưu trong trình duyệt của thiết bị này. Dùng xuất/nhập JSON để sao lưu hoặc chuyển sang thiết bị khác. Muốn đồng bộ realtime giữa nhiều thiết bị thì bước tiếp theo là thêm backend đăng nhập.</p>
+            <div class="settings-grid">
+              <label>Tên dashboard <input value="" data-kind="profile" data-field="title" id="profileTitle"></label>
+              <label>Mô tả <input value="" data-kind="profile" data-field="subtitle" id="profileSubtitle"></label>
+              <label>Ngày bắt đầu tuần <input type="date" data-kind="profile" data-field="weekStart" id="profileWeekStart"></label>
+              <label>Giao diện
+                <select data-kind="profile" data-field="theme" id="profileTheme">
+                  <option value="light">Sáng</option>
+                  <option value="dark">Tối</option>
+                </select>
+              </label>
+            </div>
+            <div class="action-row">
+              <button class="text-btn strong" id="settingsExportBtn"><i data-lucide="download"></i>Xuất JSON</button>
+              <label class="text-btn strong file-btn">
+                <i data-lucide="upload"></i>Nhập JSON
+                <input id="settingsImportInput" type="file" accept="application/json">
+              </label>
+              <a class="text-btn" href="PersonalDashboard_Pro.xlsx" download><i data-lucide="file-spreadsheet"></i>Tải file Excel</a>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <template id="numberInputTpl">
+    <input type="number" min="0" step="10000">
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
